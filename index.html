@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인사발표 D-Day</title>
+<style>
+  :root {
+    --bg-0: #060607;
+    --bg-1: #0d0d0f;
+    --ink-0: #e8e3da;
+    --ink-1: #9a9188;
+    --accent: #8a1c1c;
+    --accent-bright: #c22a2a;
+    --line: #2a2622;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-0);
+    color: var(--ink-0);
+    font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* 배경 질감: 은은한 방사형 음영 + 미세한 스캔라인 */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(138,28,28,0.10), transparent 60%),
+      radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.6), transparent 70%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+    z-index: 0;
+  }
+
+  .backdrop::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.012) 0px,
+      rgba(255,255,255,0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    box-shadow: inset 0 0 18vw 2vw rgba(0,0,0,0.85);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: min(92vw, 900px);
+    padding: 3rem 2rem;
+  }
+
+  .crest {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 1.6rem;
+    position: relative;
+    opacity: 0.85;
+  }
+  .crest::before, .crest::after {
+    content: "";
+    position: absolute;
+    background: var(--accent-bright);
+  }
+  .crest::before {
+    left: 50%; top: 0;
+    width: 1px; height: 100%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, transparent, var(--accent-bright), transparent);
+  }
+  .crest::after {
+    top: 50%; left: 0;
+    height: 1px; width: 100%;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+  }
+
+  .eyebrow {
+    letter-spacing: 0.5em;
+    font-size: 0.72rem;
+    color: var(--ink-1);
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+    font-weight: 400;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 4.2vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.6rem;
+    color: var(--ink-0);
+    text-shadow: 0 0 30px rgba(194,42,42,0.15);
+  }
+
+  .subline {
+    font-size: 0.95rem;
+    color: var(--ink-1);
+    letter-spacing: 0.08em;
+    margin-bottom: 3rem;
+  }
+
+  .subline b {
+    color: var(--ink-0);
+    font-weight: 600;
+    border-bottom: 1px solid var(--accent-bright);
+    padding-bottom: 1px;
+  }
+
+  .timer {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.6rem, 2vw, 1.8rem);
+    margin-bottom: 2.6rem;
+  }
+
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 4.6rem;
+  }
+
+  .num {
+    font-family: "Zen Old Mincho", "Nanum Myeongjo", serif;
+    font-size: clamp(2.4rem, 8vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-0);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 40px rgba(194,42,42,0.12);
+    transition: text-shadow 0.6s ease;
+  }
+
+  .label {
+    margin-top: 0.7rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    color: var(--ink-1);
+    text-transform: uppercase;
+  }
+
+  .sep {
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    color: var(--accent-bright);
+    align-self: flex-start;
+    margin-top: clamp(0.4rem, 1vw, 0.8rem);
+    opacity: 0.55;
+  }
+
+  .status-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    color: var(--ink-1);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    box-shadow: 0 0 8px var(--accent-bright);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  .foot-rule {
+    width: 120px;
+    height: 1px;
+    margin: 2.4rem auto 1.4rem;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+  }
+
+  .target-date {
+    font-size: 0.7rem;
+    color: #56504a;
+    letter-spacing: 0.12em;
+  }
+
+  .arrived {
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    font-weight: 700;
+    color: var(--accent-bright);
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 40px rgba(194,42,42,0.35);
+    animation: flare 2.2s ease-in-out infinite;
+  }
+
+  @keyframes flare {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 1; }
+  }
+
+  @media (max-width: 480px) {
+    .timer { gap: 0.4rem; }
+    .unit { min-width: 3.6rem; }
+    .sep { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="vignette"></div>
+
+  <main class="stage">
+    <div class="crest"></div>
+    <div class="eyebrow">D-DAY COUNTDOWN</div>
+    <h1>인사발표까지</h1>
+    <div class="subline">발표일시 &nbsp;<b>2026년 8월 13일(목) 14:00</b></div>
+
+    <div id="timerBlock">
+      <div class="timer" id="timer">
+        <div class="unit"><div class="num" id="days">00</div><div class="label">Days</div></div>
+        <div class="sep">:</div>
+        <div class="unit"><div class="num" id="hours">00</div><div class="label">Hours</div></div>
+        <div class="sep">:</div>
+        <div class="unit"><div class="num" id="minutes">00</div><div class="label">Minutes</div></div>
+        <div class="sep">:</div>
+        <div class="unit"><div class="num" id="seconds">00</div><div class="label">Seconds</div></div>
+      </div>
+
+      <div class="status-line"><span class="dot"></span><span id="statusText">결전의 순간을 기다린다</span></div>
+    </div>
+
+    <div class="foot-rule"></div>
+    <div class="target-date">TARGET &middot; 2026-08-13 14:00:00 (KST)</div>
+  </main>
+
+<script>
+  const target = new Date("2026-08-13T14:00:00+09:00").getTime();
+
+  const els = {
+    days: document.getElementById("days"),
+    hours: document.getElementById("hours"),
+    minutes: document.getElementById("minutes"),
+    seconds: document.getElementById("seconds"),
+    status: document.getElementById("statusText"),
+    block: document.getElementById("timerBlock"),
+  };
+
+  const pad = n => String(n).padStart(2, "0");
+
+  const statusMessages = [
+    "결전의 순간을 기다린다",
+    "흔들림 없이, 그 시각을 향해",
+    "묵묵히 견디는 시간",
+  ];
+
+  function render() {
+    const now = Date.now();
+    const diff = target - now;
+
+    if (diff <= 0) {
+      els.block.innerHTML = '<div class="arrived">발표의 시각이 도래했다</div>';
+      return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    els.days.textContent = pad(days);
+    els.hours.textContent = pad(hours);
+    els.minutes.textContent = pad(minutes);
+    els.seconds.textContent = pad(seconds);
+
+    const msgIndex = Math.floor(totalSeconds / 7) % statusMessages.length;
+    els.status.textContent = statusMessages[msgIndex];
+  }
+
+  render();
+  setInterval(render, 1000);
+</script>
+</body>
+</html>
