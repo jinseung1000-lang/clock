@@ -185,17 +185,39 @@
   }
 
   .dot {
-    width: 6px;
-    height: 6px;
+    position: relative;
+    width: 9px;
+    height: 8px;
+    margin-top: 2px;
+    transform: rotate(-45deg);
+    background: var(--accent-bright);
+    filter: drop-shadow(0 0 6px var(--accent-bright));
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .dot::before,
+  .dot::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--accent-bright);
-    box-shadow: 0 0 8px var(--accent-bright);
-    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  .dot::before {
+    top: -4.5px;
+    left: 0;
+  }
+
+  .dot::after {
+    top: 0;
+    left: 4.5px;
   }
 
   @keyframes pulse {
-    0%, 100% { opacity: 0.35; transform: scale(0.85); }
-    50% { opacity: 1; transform: scale(1.15); }
+    0%, 100% { opacity: 0.55; transform: rotate(-45deg) scale(0.85); }
+    50% { opacity: 1; transform: rotate(-45deg) scale(1.15); }
   }
 
   .foot-rule {
